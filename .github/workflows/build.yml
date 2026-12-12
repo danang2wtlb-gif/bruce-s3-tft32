@@ -29,8 +29,6 @@ jobs:
           #define USB_VID 0x303a
           #define USB_PID 0x1001
 
-          static const uint8_t BOOT_PIN = 0;
-
           // Layar 3.2" ILI9341 & Touchscreen XPT2046 (Terbukti OK)
           #define TFT_SCLK 12
           #define TFT_MOSI 11
