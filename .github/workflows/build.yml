@@ -82,8 +82,8 @@ jobs:
           EOF
 
           cat << 'EOF' > boards/custom-s3-tft32/interface.cpp
+          #include <globals.h>
           #include <interface.h>
-          #include <SPI.h>
           #include <XPT2046_Touchscreen.h>
 
           SPIClass touchSPI(FSPI);
@@ -138,8 +138,10 @@ jobs:
           board_build.partitions = default_16MB.csv
           board_build.arduino.memory_type = qio_opi
           board_upload.flash_size = 16MB
+          lib_ldf_mode = deep+
           lib_deps =
             ${env.lib_deps}
+            SPI
             moononournation/GFX Library for Arduino@^1.4.7
             paulstoffregen/XPT2046_Touchscreen
           build_flags =
