@@ -81,12 +81,12 @@ jobs:
           #endif /* Pins_Arduino_h */
           EOF
 
-          cat << 'EOF' > boards/custom-s3-tft32/interface.cpp
+          cat << 'EOF' > src/custom_touch.cpp
           #include <Arduino.h>
           #include <SPI.h>
           #include <XPT2046_Touchscreen.h>
-          #include <globals.h>
-          #include <interface.h>
+          #include "globals.h"
+          #include "interface.h"
 
           SPIClass touchSPI(FSPI);
           XPT2046_Touchscreen ts(TOUCH_CS);
@@ -140,15 +140,12 @@ jobs:
           board_build.partitions = default_16MB.csv
           board_build.arduino.memory_type = qio_opi
           board_upload.flash_size = 16MB
-          lib_ldf_mode = deep+
           lib_deps =
             ${env.lib_deps}
-            SPI
             moononournation/GFX Library for Arduino@^1.4.7
             paulstoffregen/XPT2046_Touchscreen
           build_flags =
             ${env.build_flags}
-            -Isrc
             -DBOARD_HAS_PSRAM
             -DARDUINO_USB_CDC_ON_BOOT=1
             -DDEVICE_NAME='"Bruce-S3-3.2"'
