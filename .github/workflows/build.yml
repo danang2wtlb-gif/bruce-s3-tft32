@@ -17,26 +17,25 @@ jobs:
       - name: Patch Official esp32s3-ili9341 for Custom Pins
         run: |
           cd bruce
-          sed -i 's/TFT_MISO=.*/TFT_MISO=13/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
-          sed -i 's/TFT_MOSI=.*/TFT_MOSI=11/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
-          sed -i 's/TFT_SCLK=.*/TFT_SCLK=12/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
-          sed -i 's/TFT_CS=.*/TFT_CS=10/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
-          sed -i 's/TFT_DC=.*/TFT_DC=16/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
-          sed -i 's/TFT_RST=.*/TFT_RST=46/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
-          sed -i 's/TFT_BL=.*/TFT_BL=3/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
-          sed -i 's/TOUCH_CS=.*/TOUCH_CS=14/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
-          sed -i 's/TOUCH_SCLK=.*/TOUCH_SCLK=12/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
-          sed -i 's/TOUCH_MOSI=.*/TOUCH_MOSI=11/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
-          sed -i 's/TOUCH_MISO=.*/TOUCH_MISO=13/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
+          # Timpa pin di file .ini dan pins_arduino.h milik esp32s3-ili9341
+          for f in boards/esp32s3-ili9341/esp32s3-ili9341.ini boards/esp32s3-ili9341/pins_arduino.h; do
+            sed -i -E 's/(TFT_MISO[[:space:]]*=|[[:space:]]+)[0-9]+/\113/g' "$f"
+            sed -i -E 's/(TFT_MOSI[[:space:]]*=|[[:space:]]+)[0-9]+/\111/g' "$f"
+            sed -i -E 's/(TFT_SCLK[[:space:]]*=|[[:space:]]+)[0-9]+/\112/g' "$f"
+            sed -i -E 's/(TFT_CS[[:space:]]*=|[[:space:]]+)[0-9]+/\110/g' "$f"
+            sed -i -E 's/(TFT_DC[[:space:]]*=|[[:space:]]+)[0-9]+/\116/g' "$f"
+            sed -i -E 's/(TFT_RST[[:space:]]*=|[[:space:]]+)[0-9]+/\146/g' "$f"
+            sed -i -E 's/(TFT_BL[[:space:]]*=|[[:space:]]+)[0-9]+/\13/g' "$f"
+            sed -i -E 's/(TOUCH_CS[[:space:]]*=|[[:space:]]+)[0-9]+/\114/g' "$f"
+            sed -i -E 's/(TOUCH_SCLK[[:space:]]*=|[[:space:]]+)[0-9]+/\112/g' "$f"
+            sed -i -E 's/(TOUCH_MOSI[[:space:]]*=|[[:space:]]+)[0-9]+/\111/g' "$f"
+            sed -i -E 's/(TOUCH_MISO[[:space:]]*=|[[:space:]]+)[0-9]+/\113/g' "$f"
+          done
 
-          cat << 'EOF' >> platformio.ini
-
-          [env:custom-s3-tft32]
-          extends = env:esp32-s3-ili9341
-          board_build.partitions = default_16MB.csv
-          board_build.arduino.memory_type = qio_opi
-          board_upload.flash_size = 16MB
-          EOF
+          # Sesuaikan kapasitas Flash 16MB & PSRAM OPI untuk N16R8
+          sed -i 's/board_build.partitions.*/board_build.partitions = default_16MB.csv/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
+          sed -i 's/board_upload.flash_size.*/board_upload.flash_size = 16MB/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
+          sed -i 's/board_build.arduino.memory_type.*/board_build.arduino.memory_type = qio_opi/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
 
       - name: Set up Python & PlatformIO
         uses: actions/setup-python@v5
@@ -47,13 +46,13 @@ jobs:
         run: |
           pip install -U platformio
           cd bruce
-          pio run -e custom-s3-tft32
+          pio run -e esp32s3-ili9341
 
       - name: Upload Bruce Firmware (.bin)
         uses: actions/upload-artifact@v4
         with:
           name: bruce-esp32s3-tft32-bin
           path: |
-            bruce/.pio/build/custom-s3-tft32/bootloader.bin
-            bruce/.pio/build/custom-s3-tft32/partitions.bin
-            bruce/.pio/build/custom-s3-tft32/firmware.bin
+            bruce/.pio/build/esp32s3-ili9341/bootloader.bin
+            bruce/.pio/build/esp32s3-ili9341/partitions.bin
+            bruce/.pio/build/esp32s3-ili9341/firmware.bin
