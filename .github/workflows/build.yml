@@ -40,7 +40,7 @@ jobs:
           #define TFT_LED  3
           #define BACKLIGHT_PIN 3
 
-          // Touchscreen XPT2046
+          // Touchscreen XPT2046 (Berbagi SPI Utama dengan Layar)
           #define TOUCH_CS   14
           #define TOUCH_SCLK 12
           #define TOUCH_MOSI 11
@@ -81,55 +81,6 @@ jobs:
           #endif /* Pins_Arduino_h */
           EOF
 
-          cat << 'EOF' > src/custom_touch.cpp
-          #include <Arduino.h>
-          #include <SPI.h>
-          #include <XPT2046_Touchscreen.h>
-          #include "globals.h"
-          #include "interface.h"
-
-          SPIClass touchSPI(FSPI);
-          XPT2046_Touchscreen ts(TOUCH_CS);
-
-          void _setup_gpio() {
-            pinMode(TFT_BL, OUTPUT);
-            digitalWrite(TFT_BL, HIGH);
-            touchSPI.begin(TOUCH_SCLK, TOUCH_MISO, TOUCH_MOSI, TOUCH_CS);
-            ts.begin(touchSPI);
-            ts.setRotation(1);
-          }
-
-          void _post_setup_gpio() {
-            digitalWrite(TFT_BL, HIGH);
-          }
-
-          bool _check_next_page_press() { return false; }
-          bool _check_prev_page_press() { return false; }
-          bool _check_select_press() { return digitalRead(0) == LOW; }
-          bool _check_esc_press() { return false; }
-
-          void InputHandler() {
-            if (ts.tirqTouched() || ts.touched()) {
-              TS_Point p = ts.getPoint();
-              if (p.z > 200) {
-                int x = map(p.x, 300, 3800, 0, 320);
-                int y = map(p.y, 300, 3800, 0, 240);
-                x = constrain(x, 0, 319);
-                y = constrain(y, 0, 239);
-                touchPoint.x = x;
-                touchPoint.y = y;
-                touchPoint.pressed = true;
-                wakeUpScreen();
-              }
-            } else {
-              touchPoint.pressed = false;
-            }
-          }
-
-          void powerOff() {}
-          void checkReboot() {}
-          EOF
-
           cat << 'EOF' >> platformio.ini
 
           [env:custom-s3-tft32]
@@ -143,7 +94,6 @@ jobs:
           lib_deps =
             ${env.lib_deps}
             moononournation/GFX Library for Arduino@^1.4.7
-            paulstoffregen/XPT2046_Touchscreen
           build_flags =
             ${env.build_flags}
             -DBOARD_HAS_PSRAM
@@ -174,6 +124,7 @@ jobs:
             -DTOUCH_SCLK=12
             -DTOUCH_MOSI=11
             -DTOUCH_MISO=13
+            -DTOUCH_XPT2046=1
             -DXPT2046_TOUCH=1
             -DHAS_TOUCH=1
             -DSPI_FREQUENCY=40000000
