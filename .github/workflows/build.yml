@@ -29,7 +29,7 @@ jobs:
           #define USB_VID 0x303a
           #define USB_PID 0x1001
 
-          // Layar 3.2" ILI9341 & Backlight (Terbukti OK)
+          // Layar 3.2" ILI9341 & Backlight
           #define TFT_SCLK 12
           #define TFT_MOSI 11
           #define TFT_MISO 13
@@ -82,9 +82,11 @@ jobs:
           EOF
 
           cat << 'EOF' > boards/custom-s3-tft32/interface.cpp
+          #include <Arduino.h>
+          #include <SPI.h>
+          #include <XPT2046_Touchscreen.h>
           #include <globals.h>
           #include <interface.h>
-          #include <XPT2046_Touchscreen.h>
 
           SPIClass touchSPI(FSPI);
           XPT2046_Touchscreen ts(TOUCH_CS);
@@ -146,6 +148,7 @@ jobs:
             paulstoffregen/XPT2046_Touchscreen
           build_flags =
             ${env.build_flags}
+            -Isrc
             -DBOARD_HAS_PSRAM
             -DARDUINO_USB_CDC_ON_BOOT=1
             -DDEVICE_NAME='"Bruce-S3-3.2"'
