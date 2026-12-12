@@ -17,25 +17,30 @@ jobs:
       - name: Patch Official esp32s3-ili9341 for Custom Pins
         run: |
           cd bruce
-          # Timpa pin di file .ini dan pins_arduino.h milik esp32s3-ili9341
-          for f in boards/esp32s3-ili9341/esp32s3-ili9341.ini boards/esp32s3-ili9341/pins_arduino.h; do
-            sed -i -E 's/(TFT_MISO[[:space:]]*=|[[:space:]]+)[0-9]+/\113/g' "$f"
-            sed -i -E 's/(TFT_MOSI[[:space:]]*=|[[:space:]]+)[0-9]+/\111/g' "$f"
-            sed -i -E 's/(TFT_SCLK[[:space:]]*=|[[:space:]]+)[0-9]+/\112/g' "$f"
-            sed -i -E 's/(TFT_CS[[:space:]]*=|[[:space:]]+)[0-9]+/\110/g' "$f"
-            sed -i -E 's/(TFT_DC[[:space:]]*=|[[:space:]]+)[0-9]+/\116/g' "$f"
-            sed -i -E 's/(TFT_RST[[:space:]]*=|[[:space:]]+)[0-9]+/\146/g' "$f"
-            sed -i -E 's/(TFT_BL[[:space:]]*=|[[:space:]]+)[0-9]+/\13/g' "$f"
-            sed -i -E 's/(TOUCH_CS[[:space:]]*=|[[:space:]]+)[0-9]+/\114/g' "$f"
-            sed -i -E 's/(TOUCH_SCLK[[:space:]]*=|[[:space:]]+)[0-9]+/\112/g' "$f"
-            sed -i -E 's/(TOUCH_MOSI[[:space:]]*=|[[:space:]]+)[0-9]+/\111/g' "$f"
-            sed -i -E 's/(TOUCH_MISO[[:space:]]*=|[[:space:]]+)[0-9]+/\113/g' "$f"
+          ls -la boards/esp32s3-ili9341/
+          # Timpa pin pada semua file yang ada di dalam folder boards/esp32s3-ili9341/
+          for f in boards/esp32s3-ili9341/*; do
+            if [ -f "$f" ]; then
+              sed -i -E 's/(TFT_MISO[[:space:]]*=|[[:space:]]+)[0-9]+/\113/g' "$f"
+              sed -i -E 's/(TFT_MOSI[[:space:]]*=|[[:space:]]+)[0-9]+/\111/g' "$f"
+              sed -i -E 's/(TFT_SCLK[[:space:]]*=|[[:space:]]+)[0-9]+/\112/g' "$f"
+              sed -i -E 's/(TFT_CS[[:space:]]*=|[[:space:]]+)[0-9]+/\110/g' "$f"
+              sed -i -E 's/(TFT_DC[[:space:]]*=|[[:space:]]+)[0-9]+/\116/g' "$f"
+              sed -i -E 's/(TFT_RST[[:space:]]*=|[[:space:]]+)[0-9]+/\146/g' "$f"
+              sed -i -E 's/(TFT_BL[[:space:]]*=|[[:space:]]+)[0-9]+/\13/g' "$f"
+              sed -i -E 's/(TOUCH_CS[[:space:]]*=|[[:space:]]+)[0-9]+/\114/g' "$f"
+              sed -i -E 's/(TOUCH_SCLK[[:space:]]*=|[[:space:]]+)[0-9]+/\112/g' "$f"
+              sed -i -E 's/(TOUCH_MOSI[[:space:]]*=|[[:space:]]+)[0-9]+/\111/g' "$f"
+              sed -i -E 's/(TOUCH_MISO[[:space:]]*=|[[:space:]]+)[0-9]+/\113/g' "$f"
+            fi
           done
 
           # Sesuaikan kapasitas Flash 16MB & PSRAM OPI untuk N16R8
           sed -i 's/board_build.partitions.*/board_build.partitions = default_16MB.csv/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
           sed -i 's/board_upload.flash_size.*/board_upload.flash_size = 16MB/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
           sed -i 's/board_build.arduino.memory_type.*/board_build.arduino.memory_type = qio_opi/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
+
+          cat boards/esp32s3-ili9341/esp32s3-ili9341.ini
 
       - name: Set up Python & PlatformIO
         uses: actions/setup-python@v5
