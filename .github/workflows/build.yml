@@ -14,33 +14,49 @@ jobs:
           cd bruce
           git submodule update --init --recursive
 
-      - name: Patch Official esp32s3-ili9341 for Custom Pins
+      - name: Patch Official esp32s3-ili9341 Pins & XPT2046 CS
         run: |
           cd bruce
-          ls -la boards/esp32s3-ili9341/
-          # Timpa pin pada semua file yang ada di dalam folder boards/esp32s3-ili9341/
-          for f in boards/esp32s3-ili9341/*; do
-            if [ -f "$f" ]; then
-              sed -i -E 's/(TFT_MISO[[:space:]]*=|[[:space:]]+)[0-9]+/\113/g' "$f"
-              sed -i -E 's/(TFT_MOSI[[:space:]]*=|[[:space:]]+)[0-9]+/\111/g' "$f"
-              sed -i -E 's/(TFT_SCLK[[:space:]]*=|[[:space:]]+)[0-9]+/\112/g' "$f"
-              sed -i -E 's/(TFT_CS[[:space:]]*=|[[:space:]]+)[0-9]+/\110/g' "$f"
-              sed -i -E 's/(TFT_DC[[:space:]]*=|[[:space:]]+)[0-9]+/\116/g' "$f"
-              sed -i -E 's/(TFT_RST[[:space:]]*=|[[:space:]]+)[0-9]+/\146/g' "$f"
-              sed -i -E 's/(TFT_BL[[:space:]]*=|[[:space:]]+)[0-9]+/\13/g' "$f"
-              sed -i -E 's/(TOUCH_CS[[:space:]]*=|[[:space:]]+)[0-9]+/\114/g' "$f"
-              sed -i -E 's/(TOUCH_SCLK[[:space:]]*=|[[:space:]]+)[0-9]+/\112/g' "$f"
-              sed -i -E 's/(TOUCH_MOSI[[:space:]]*=|[[:space:]]+)[0-9]+/\111/g' "$f"
-              sed -i -E 's/(TOUCH_MISO[[:space:]]*=|[[:space:]]+)[0-9]+/\113/g' "$f"
-            fi
-          done
+          python3 - << 'EOF'
+          import re
 
-          # Sesuaikan kapasitas Flash 16MB & PSRAM OPI untuk N16R8
-          sed -i 's/board_build.partitions.*/board_build.partitions = default_16MB.csv/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
-          sed -i 's/board_upload.flash_size.*/board_upload.flash_size = 16MB/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
-          sed -i 's/board_build.arduino.memory_type.*/board_build.arduino.memory_type = qio_opi/g' boards/esp32s3-ili9341/esp32s3-ili9341.ini
+          path = "boards/esp32s3-ili9341/esp32s3-ili9341.ini"
+          with open(path, "r") as f:
+              content = f.read()
 
-          cat boards/esp32s3-ili9341/esp32s3-ili9341.ini
+          # Ganti semua pin LCD & XPT2046 sesuai makro resmi Bruce Firmware
+          replacements = {
+              r"(-DTFT_MISO\s*=)[0-9-]+": r"\g<1>13",
+              r"(-DTFT_MOSI\s*=)[0-9-]+": r"\g<1>11",
+              r"(-DTFT_SCLK\s*=)[0-9-]+": r"\g<1>12",
+              r"(-DTFT_CS\s*=)[0-9-]+": r"\g<1>10",
+              r"(-DTFT_DC\s*=)[0-9-]+": r"\g<1>16",
+              r"(-DTFT_RST\s*=)[0-9-]+": r"\g<1>46",
+              r"(-DTFT_BL\s*=)[0-9-]+": r"\g<1>3",
+              r"(-DTOUCH_CS\s*=)[0-9-]+": r"\g<1>14",
+              r"(-DXPT2046_SPI_BUS_MOSI_IO_NUM\s*=)[0-9-]+": r"\g<1>11",
+              r"(-DXPT2046_SPI_BUS_MISO_IO_NUM\s*=)[0-9-]+": r"\g<1>13",
+              r"(-DXPT2046_SPI_BUS_SCLK_IO_NUM\s*=)[0-9-]+": r"\g<1>12",
+              r"(-DXPT2046_SPI_CONFIG_CS_GPIO_NUM\s*=)[0-9-]+": r"\g<1>14",
+              r"(-DXPT2046_TOUCH_CONFIG_INT_GPIO_NUM\s*=)[0-9-]+": r"\g<1>-1",
+          }
+
+          for pattern, repl in replacements.items():
+              content = re.sub(pattern, repl, content)
+
+          # Sesuaikan Flash 16MB & PSRAM OPI untuk ESP32-S3 N16R8
+          content = re.sub(r"board_build\.partitions\s*=.*", "board_build.partitions = default_16MB.csv", content)
+          content = re.sub(r"board_upload\.flash_size\s*=.*", "board_upload.flash_size = 16MB", content)
+          content = re.sub(r"board_build\.arduino\.memory_type\s*=.*", "board_build.arduino.memory_type = qio_opi", content)
+
+          with open(path, "w") as f:
+              f.write(content)
+
+          print("=== VERIFIKASI BARIS XPT2046 ===")
+          for line in content.splitlines():
+              if "XPT2046" in line or "TOUCH" in line or "TFT_" in line:
+                  print(line)
+          EOF
 
       - name: Set up Python & PlatformIO
         uses: actions/setup-python@v5
